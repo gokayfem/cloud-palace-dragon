@@ -54,8 +54,10 @@
   <span id="deviceBadge">Probing GPU...</span>
 </div>
 <canvas id="gl"></canvas>
+<audio id="bgm" src="ethereal_dragon_theme.mp3" loop preload="auto"></audio>
 <div id="hud">
   <button id="playBtn">Pause</button>
+  <button id="musicBtn">Music: On</button>
   <button data-seek="1.5">Cruise</button>
   <button data-seek="5.6">Bank</button>
   <button data-seek="10.6">Flare</button>
@@ -90,6 +92,32 @@ const canvas = document.getElementById('gl');
 const overlay = document.getElementById('overlay');
 const deviceBadge = document.getElementById('deviceBadge');
 const playBtn = document.getElementById('playBtn');
+const musicBtn = document.getElementById('musicBtn');
+const bgm = document.getElementById('bgm');
+bgm.volume = 0.72;
+let musicWanted = true;
+function syncMusicUI() {
+  musicBtn.textContent = (musicWanted && !bgm.paused) ? 'Music: On' : (musicWanted ? 'Music: Click' : 'Music: Off');
+}
+function tryPlayMusic() {
+  if (!musicWanted) return;
+  bgm.play().then(syncMusicUI).catch(() => { syncMusicUI(); });
+}
+musicBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  if (bgm.paused) {
+    musicWanted = true;
+    bgm.play().then(syncMusicUI).catch(syncMusicUI);
+  } else {
+    musicWanted = false;
+    bgm.pause();
+    syncMusicUI();
+  }
+});
+window.addEventListener('pointerdown', () => {
+  if (musicWanted && bgm.paused) tryPlayMusic();
+}, { once: true });
+tryPlayMusic();
 const timeSlider = document.getElementById('timeSlider');
 const speedSlider = document.getElementById('speedSlider');
 const presetSel = document.getElementById('presetSel');
